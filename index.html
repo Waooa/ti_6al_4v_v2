@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ti-6Al-4V 滑移局部化與冷保載疲勞互動實驗室</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --dark: #16202a;
+      --navy: #1e3a5f;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --orange: #ea580c;
+      --red: #dc2626;
+      --amber: #d97706;
+      --green: #059669;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 18px 28px 0 28px;
+      border-bottom: 4px solid var(--orange);
+    }
+    .header-top {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+    .header-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: rgba(234, 88, 12, 0.22);
+      color: #fdba74;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; }
+    .subtitle { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .header-meta { text-align: right; font-size: 12px; color: #94a3b8; }
+    .header-meta strong { color: #e2e8f0; }
+
+    .tab-nav {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      border: none;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px 10px 0 0;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--navy);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    main { max-width: 1360px; margin: 20px auto 40px auto; padding: 0 20px; }
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-3 { display: grid; grid-template-columns: 320px 1fr 1.15fr; gap: 18px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .grid-sandbox { display: grid; grid-template-columns: 300px 1.25fr 0.95fr; gap: 18px; align-items: start; }
+    @media (max-width: 1100px) {
+      .grid-3, .grid-sandbox, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title span.tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--blue);
+    }
+
+    .scope-note {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .preset-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .preset-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+    .preset-btn.danger { border-color: #fca5a5; color: var(--red); background: #fef2f2; }
+    .preset-btn.danger:hover { background: #fee2e2; }
+
+    .ctrl-group { margin-bottom: 15px; }
+    .ctrl-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .ctrl-val { color: var(--blue); font-family: "Consolas", "Menlo", monospace; font-size: 13.5px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .ctrl-hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 12.8px;
+      font-weight: 700;
+      border-left: 5px solid;
+      margin-top: 10px;
+    }
+    .alert-red { background: #fef2f2; border-color: var(--red); color: #991b1b; }
+    .alert-amber { background: #fffbeb; border-color: var(--amber); color: #92400e; }
+    .alert-blue { background: #eff6ff; border-color: var(--blue); color: #1e3a8a; }
+    .alert-green { background: #ecfdf5; border-color: var(--green); color: #065f46; }
+
+    .metric-row { margin-bottom: 11px; }
+    .metric-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.15s ease; }
+
+    canvas { display: block; width: 100%; height: auto; }
+
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .seg-btn {
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+    .toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .toggle-card:hover { border-color: var(--blue); }
+    .toggle-card.checked { background: #eff6ff; border-color: var(--blue); }
+    .toggle-card.checked-danger { background: #fef2f2; border-color: var(--red); }
+    .toggle-card.checked-green { background: #ecfdf5; border-color: var(--green); }
+    .toggle-card.disabled { opacity: 0.52; cursor: not-allowed; background: #f1f5f9; border-color: #cbd5e1; }
+    .toggle-card.disabled:hover { border-color: #cbd5e1; }
+    .toggle-card input { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; }
+    .toggle-card.disabled input { cursor: not-allowed; }
+    .toggle-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .toggle-sub { font-size: 11.2px; color: var(--muted); }
+
+    .chain-node { cursor: pointer; transition: filter 0.15s; }
+    .chain-node:hover { filter: brightness(0.95); }
+    @keyframes pulseStroke {
+      0%, 100% { stroke-opacity: 1; stroke-width: 3.5; }
+      50% { stroke-opacity: 0.45; stroke-width: 5.5; }
+    }
+    .pulse-coupling { animation: pulseStroke 1.2s infinite; }
+
+    .inspector-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+    .inspector-box h4 { font-size: 13.5px; color: var(--navy); margin-bottom: 4px; }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .kpi-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; text-align: center; }
+    .kpi-num { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .ds-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ds-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .ds-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .bar-list { display: flex; flex-direction: column; gap: 11px; margin-top: 8px; }
+    .data-row {
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .data-row:hover, .data-row.selected { border-color: var(--blue); background: #eff6ff; }
+    .data-row-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+
+    .advisor-q { margin-bottom: 14px; }
+    .advisor-q label { display: block; font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .rec-panel {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .rec-item { margin-bottom: 10px; font-size: 13px; }
+    .rec-item strong { color: var(--navy); display: inline-block; min-width: 115px; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 14px 20px 28px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="header-badge">NCKU ME｜材料之機械性質 互動研究平台</div>
+      <h1>Ti-6Al-4V 滑移局部化與冷保載疲勞互動實驗室</h1>
+      <div class="subtitle">從 HCP 晶格取向、120s 室溫應力轉移到鍛造／積層製造微結構權衡之跨尺度教學模擬器</div>
+    </div>
+    <div class="header-meta">
+      <div><strong>國立成功大學機械工程學系</strong></div>
+      <div>林哲宇・謝明諺・楊承軒・吳家源・林雋恩・邱禹翔・劉展華</div>
+    </div>
+  </div>
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('sim', this)">① HCP 晶粒取向與保載應力轉移模擬器</button>
+    <button class="tab-btn" onclick="switchTab('sandbox', this)">② 微結構調控因果鏈與 Trade-off 沙盒</button>
+    <button class="tab-btn" onclick="switchTab('data', this)">③ 文獻實證數據庫與初步選材顧問</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: MICROMECHANICS SIMULATOR ==================== -->
+  <section id="tab-sim" class="tab-panel active">
+    <div class="scope-note">
+      <strong>模型適用範圍說明：</strong>本分頁包含兩個獨立模組——左／中圖 <strong>(a) 單晶幾何包絡線</strong>（假設滑移方向取最有利方位角，隨 c 軸夾角 φ 變化），以及右下方 <strong>(b) 多晶軟硬雙區平均應力平衡示意模型</strong>（僅隨硬區占比 f<sub>h</sub>、保載時間 t<sub>h</sub> 與外加應力 σ<sub>app</sub> 變化，與單顆晶粒 φ 解耦）。兩者供直觀理解物理趨勢，非三維晶體塑性有限元素 (CPFEM) 精確預測。
+    </div>
+
+    <div class="preset-bar">
+      <span class="preset-label">快速載入情境：</span>
+      <button class="preset-btn danger" onclick="applyPreset(5, 20, 120, 862)">高風險硬晶粒情境 (φ=5°, f_h=20%, 120s)</button>
+      <button class="preset-btn" onclick="applyPreset(5, 45, 120, 862)">高硬區占比對照 (φ=5°, f_h=45%, 120s)</button>
+      <button class="preset-btn" onclick="applyPreset(45, 20, 120, 862)">軟晶粒易滑移取向 (φ=45°, 120s)</button>
+      <button class="preset-btn" onclick="applyPreset(5, 20, 1, 862)">一般疲勞對照 (t_h=1s)</button>
+    </div>
+
+    <div class="grid-3">
+      <!-- Left Controls -->
+      <div class="card">
+        <div class="card-title">力學參數控制 <span class="tag">報告 3.1–3.2 節</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-header">
+            <span>單晶 c 軸與拉應力夾角 φ（控制圖 a）</span>
+            <span class="ctrl-val" id="val-phi">5°</span>
+          </div>
+          <input type="range" id="sl-phi" min="0" max="90" step="1" value="5" oninput="updateSim()" />
+          <div class="ctrl-hint">0°＝硬晶粒（c 軸平行拉力）；45°＝基面最易滑移；90°＝柱面主導</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-header">
+            <span>硬晶粒體積分率 f<sub>h</sub>（控制圖 b）</span>
+            <span class="ctrl-val" id="val-fh">20%</span>
+          </div>
+          <input type="range" id="sl-fh" min="10" max="50" step="1" value="20" oninput="updateSim()" />
+          <div class="ctrl-hint">硬區占比越小，分攤轉移應力的放大比 f<sub>s</sub>/f<sub>h</sub> 越高</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-header">
+            <span>保載停留時間 t<sub>h</sub>（控制圖 b）</span>
+            <span class="ctrl-val" id="val-th">120 s</span>
+          </div>
+          <input type="range" id="sl-th" min="1" max="120" step="1" value="120" oninput="updateSim()" />
+          <div class="ctrl-hint">1 s＝一般循環疲勞對照組；120 s＝典型航太冷保載試驗</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-header">
+            <span>外加峰值平均應力 σ<sub>app</sub>（控制圖 b）</span>
+            <span class="ctrl-val" id="val-sig">862 MPa</span>
+          </div>
+          <input type="range" id="sl-sig" min="700" max="920" step="2" value="862" oninput="updateSim()" />
+          <div class="ctrl-hint">參考 Liu &amp; Dunne [15] 模擬條件 (862 MPa) 與 Ti-6Al-4V YS (~960 MPa)</div>
+        </div>
+
+        <div id="sim-alert" class="alert-box alert-red"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-amp" style="color: var(--red);">4.00×</div>
+            <div class="kpi-lbl">雙區轉移放大比 (f<sub>s</sub>/f<sub>h</sub>)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-dsh" style="color: var(--orange);">+106.2 MPa</div>
+            <div class="kpi-lbl">雙區模型硬區增量（示意）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Live HCP Crystal & Factor Bars -->
+      <div class="card">
+        <div class="card-title">即時 HCP 晶格取向視覺化 <span class="tag">隨 φ 連動</span></div>
+        <canvas id="cv-hcp" width="460" height="310"></canvas>
+
+        <div style="margin-top: 12px;">
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>(0001) 基面法向拉應力因子 cos²φ</span>
+              <span id="num-norm" style="color: var(--red);">0.992</span>
+            </div>
+            <div class="bar-track"><div id="bar-norm" class="bar-fill" style="background: var(--red); width: 99%;"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>基面 &lt;a&gt; 最大 Schmid 包絡線 (0.5 sin 2φ)</span>
+              <span id="num-basal" style="color: var(--blue);">0.087</span>
+            </div>
+            <div class="bar-track"><div id="bar-basal" class="bar-fill" style="background: var(--blue); width: 17%;"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-label">
+              <span>柱面 &lt;a&gt; 最大 Schmid 包絡線 (0.5 sin²φ)</span>
+              <span id="num-prism" style="color: var(--teal);">0.004</span>
+            </div>
+            <div class="bar-track"><div id="bar-prism" class="bar-fill" style="background: var(--teal); width: 1%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 2 Dynamic Engineering Plots -->
+      <div class="card">
+        <div class="card-title">幾何包絡線 (a) 與雙區應力轉移示意 (b) <span class="tag">即時趨勢</span></div>
+        <canvas id="cv-schmid" width="520" height="225"></canvas>
+        <div style="height: 12px;"></div>
+        <canvas id="cv-shed" width="520" height="245"></canvas>
+        <div style="font-size:11px; color:#64748b; margin-top:6px;">
+          註：(b) 圖反映多晶體軟硬雙區平均應力平衡（式 3），僅隨 f<sub>h</sub>、t<sub>h</sub>、σ<sub>app</sub> 改變，不隨單顆晶粒夾角 φ 變動；鬆弛速率採自訂現象學函數近似文獻 [15] 趨勢，非量測數據。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: CAUSAL CHAIN & TRADE-OFF SANDBOX ==================== -->
+  <section id="tab-sandbox" class="tab-panel">
+    <div class="scope-note">
+      <strong>因果鏈與沙盒說明：</strong>中央因果鏈對齊書面報告圖 1（橘／紅為放大局部化或加速失效環節；<strong>虛線</strong>表示尚無同試片直接同步觀測之推論環節）。右側雷達圖為依據文獻趨勢 [8],[9],[11],[14],[15] 建立之<strong>相對權重示意分數</strong>，用以直觀展示「強度 vs. 韌性 vs. 抗保載」的零和權衡。
+    </div>
+
+    <div class="grid-sandbox">
+      <!-- Left Controls -->
+      <div class="card">
+        <div class="card-title">製程與微結構調控開關 <span class="tag">Q2 沙盒</span></div>
+
+        <div class="ctrl-header"><span>選擇基礎製造工藝</span></div>
+        <div class="seg-group">
+          <button id="proc-forge" class="seg-btn active" onclick="setProcess('forge')">鍛造件 (Forging)</button>
+          <button id="proc-am" class="seg-btn" onclick="setProcess('am')">積層製造 (SLM/WAAM)</button>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-header">
+            <span id="lbl-ar-title">Macrozone 長寬比 (AR)</span>
+            <span class="ctrl-val" id="val-ar">8</span>
+          </div>
+          <input type="range" id="sl-ar" min="1" max="12" step="1" value="8" oninput="updateSandbox()" />
+          <div class="ctrl-hint">Liu &amp; Dunne [15] 模擬：AR 1→12 使晶界應力增量由 44 飆至 175 MPa</div>
+        </div>
+
+        <label class="toggle-card" id="lbl-cool">
+          <input type="checkbox" id="chk-cool" onchange="updateSandbox()" />
+          <div>
+            <div class="toggle-title">加快冷卻／細化 α colony</div>
+            <div class="toggle-sub">縮短滑移距離、提高強度，但層狀 K<sub>IC</sub> 75→50 MPa√m [9]</div>
+          </div>
+        </label>
+
+        <label class="toggle-card" id="lbl-ti3al">
+          <input type="checkbox" id="chk-ti3al" onchange="updateSandbox()" />
+          <div>
+            <div class="toggle-title">Ti₃Al 析出／Al 短程有序</div>
+            <div class="toggle-sub">差排切過有序區軟化，滑移集中、不利保載（Ti-6Al/Ti-7Al 佐證）[8],[12]</div>
+          </div>
+        </label>
+
+        <label class="toggle-card" id="lbl-oxy">
+          <input type="checkbox" id="chk-oxy" onchange="updateSandbox()" />
+          <div>
+            <div class="toggle-title">提高氧固溶含量</div>
+            <div class="toggle-sub">具雙面性：Ti-7Al 降單次滑移量，高氧純鈦促平面滑移與脆化 [8],[13]</div>
+          </div>
+        </label>
+
+        <label class="toggle-card" id="lbl-pore">
+          <input type="checkbox" id="chk-pore" onchange="updateSandbox()" />
+          <div>
+            <div class="toggle-title">存在製程微孔隙缺陷</div>
+            <div class="toggle-sub">直接成為起裂點 [26]；若落在不利取向旁可能誘發顯著壽命離散 [11]</div>
+          </div>
+        </label>
+
+        <label class="toggle-card disabled" id="lbl-hip">
+          <input type="checkbox" id="chk-hip" disabled onchange="onHipToggle()" />
+          <div>
+            <div class="toggle-title">熱均壓 (HIP) + 熱處理後處理（限積層製造）</div>
+            <div class="toggle-sub" id="sub-hip">鍛造件無需以 HIP 打散 macrozone（高溫反易粗化晶粒）；請切換至積層製造啟用</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Center: Aligned Causal Chain SVG -->
+      <div class="card">
+        <div class="card-title">互動式「從滑移到失效」因果鏈 <span class="tag">點擊節點看機制</span></div>
+        <svg id="svg-chain" viewBox="0 0 620 430" width="100%" style="background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+          <defs>
+            <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+            <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+            </marker>
+          </defs>
+
+          <!-- Static Base Connectors -->
+          <path d="M 310 66 L 350 96" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr-gray)"/>
+          <path d="M 480 66 L 440 96" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr-gray)"/>
+          <path d="M 395 142 L 395 166" stroke="#ea580c" stroke-width="2.2" fill="none" marker-end="url(#arr-orange)"/>
+          <path d="M 395 218 L 395 242" stroke="#ea580c" stroke-width="2.2" fill="none" marker-end="url(#arr-orange)"/>
+          <!-- Dashed: not directly observed simultaneously -->
+          <path d="M 395 292 L 395 316" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-red)"/>
+          <text x="458" y="308" font-size="9.5" fill="#991b1b" text-anchor="middle" font-weight="700">尚無直接同步觀測</text>
+          <path d="M 395 362 L 395 382" stroke="#dc2626" stroke-width="2.4" fill="none" marker-end="url(#arr-red)"/>
+
+          <!-- Bypass -->
+          <path d="M 525 119 C 585 135, 585 320, 525 339" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-gray)"/>
+          <text x="568" y="232" font-size="10.5" fill="#64748b" text-anchor="middle" font-weight="700">扭轉晶界</text>
+          <text x="568" y="246" font-size="10" fill="#64748b" text-anchor="middle">旁路起裂</text>
+
+          <!-- Left Inputs to Center (FIXED: Strengthening points to planar slip / slip band, NOT crystal orientation) -->
+          <path d="M 185 75 C 225 75, 225 118, 265 118" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr-blue)"/>
+          <path d="M 185 194 L 265 194" stroke="#ea580c" stroke-width="2" fill="none" marker-end="url(#arr-orange)"/>
+          <path id="link-pore" d="M 185 339 L 265 339" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr-gray)"/>
+
+          <!-- COUPLING HYPOTHESIS PATHWAY (FIXED: Pore + unfavorable orientation -> Crack initiation) -->
+          <path id="link-coupling" d="M 185 322 C 225 290, 235 290, 265 326" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-gray)"/>
+          <g id="badge-coupling" opacity="0.35">
+            <rect x="166" y="254" width="114" height="36" rx="7" fill="#dc2626"/>
+            <text x="223" y="269" font-size="10" fill="#fff" text-anchor="middle" font-weight="800">★ 孔隙×周邊取向</text>
+            <text x="223" y="283" font-size="9" fill="#fee2e2" text-anchor="middle" font-weight="700">案例落差達18×(推測)</text>
+          </g>
+
+          <!-- NODES -->
+          <g class="chain-node" onclick="inspectNode('strength')">
+            <rect id="nd-strength" x="18" y="38" width="167" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="101" y="60" font-size="12" font-weight="800" fill="#1e3a8a" text-anchor="middle">(4) 強化與熱處理</text>
+            <text id="txt-strength" x="101" y="79" font-size="10.5" fill="#334155" text-anchor="middle">基準雙峰組織</text>
+            <text x="101" y="96" font-size="9.8" fill="#64748b" text-anchor="middle">影響滑移集中與距離</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('forge')">
+            <rect id="nd-forge" x="18" y="156" width="167" height="74" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+            <text x="101" y="178" font-size="12" font-weight="800" fill="#9a3412" text-anchor="middle">(5) 織構與製程特徵</text>
+            <text id="txt-forge" x="101" y="197" font-size="10.5" fill="#334155" text-anchor="middle">鍛造 Macrozone</text>
+            <text id="txt-forge2" x="101" y="214" font-size="10" fill="#ea580c" font-weight="700" text-anchor="middle">AR = 8 (高風險)</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('pore')">
+            <rect id="nd-pore" x="18" y="302" width="167" height="72" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+            <text x="101" y="324" font-size="12" font-weight="800" fill="#334155" text-anchor="middle">(5) 孔隙與殘留應力</text>
+            <text id="txt-pore" x="101" y="344" font-size="10.5" fill="#475569" text-anchor="middle">無顯著孔隙</text>
+            <text x="101" y="361" font-size="9.8" fill="#64748b" text-anchor="middle">SLM/WAAM 關鍵起裂點</text>
+          </g>
+
+          <!-- Center column -->
+          <g class="chain-node" onclick="inspectNode('hcp')">
+            <rect x="235" y="18" width="150" height="48" rx="9" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+            <text x="310" y="39" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="middle">晶粒天生有軟有硬</text>
+            <text x="310" y="55" font-size="9.8" fill="#475569" text-anchor="middle">HCP c軸難滑移 [5]</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('planar')">
+            <rect id="nd-planar" x="405" y="18" width="150" height="48" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+            <text x="480" y="39" font-size="11.5" font-weight="800" fill="#92400e" text-anchor="middle">差排集中平面滑移</text>
+            <text id="txt-planar" x="480" y="55" font-size="9.8" fill="#92400e" text-anchor="middle">基準 SRO 程度 [12]</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('preyield')">
+            <rect x="265" y="96" width="260" height="46" rx="9" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+            <text x="395" y="116" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="middle">降伏之前已出現滑移帶</text>
+            <text x="395" y="132" font-size="9.8" fill="#475569" text-anchor="middle">775–800 MPa 即啟動 (低於 960 MPa YS) [19]</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('macrozone')">
+            <rect id="nd-macro" x="265" y="166" width="260" height="52" rx="9" fill="#ffedd5" stroke="#ea580c" stroke-width="2.2"/>
+            <text x="395" y="188" font-size="12" font-weight="800" fill="#9a3412" text-anchor="middle">Macrozone 使滑移帶連穿多晶粒</text>
+            <text id="txt-macro" x="395" y="206" font-size="10.2" fill="#9a3412" text-anchor="middle">模擬晶界應力增量：+127 MPa</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('shedding')">
+            <rect id="nd-shed" x="265" y="242" width="260" height="50" rx="9" fill="#ffedd5" stroke="#ea580c" stroke-width="2.2"/>
+            <text x="395" y="263" font-size="11.8" font-weight="800" fill="#9a3412" text-anchor="middle">保載時軟區鬆弛 → 應力轉移硬晶粒</text>
+            <text x="395" y="280" font-size="10" fill="#9a3412" text-anchor="middle">(0001) 基面高法向拉應力累積 [7],[15]</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('init')">
+            <rect id="nd-init" x="265" y="316" width="260" height="46" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+            <text x="395" y="336" font-size="11.8" font-weight="800" fill="#991b1b" text-anchor="middle">微裂縫萌生</text>
+            <text id="txt-init" x="395" y="352" font-size="10" fill="#991b1b" text-anchor="middle">主要起點：扭轉晶界 / 硬區界面</text>
+          </g>
+
+          <g class="chain-node" onclick="inspectNode('fail')">
+            <rect id="nd-fail" x="265" y="382" width="260" height="38" rx="9" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+            <text id="txt-fail" x="395" y="406" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">短裂縫於硬區加速（可達 10×）→ 提早失效</text>
+          </g>
+        </svg>
+
+        <div class="inspector-box" id="node-inspector">
+          <h4>💡 點擊上方因果鏈任一節點，查看對應物理機制與文獻證據強度</h4>
+          <p style="color: var(--muted);">提示：切換至「積層製造」並調整「微孔隙」、「織構長寬比 AR」與「HIP 後處理」，觀察耦合假設警報與四軸性能權衡變化。</p>
+        </div>
+      </div>
+
+      <!-- Right: 4-Axis Radar Chart & Live Verdict -->
+      <div class="card">
+        <div class="card-title">四軸工程性能 Trade-off 雷達圖 <span class="tag">相對權重示意</span></div>
+        <canvas id="cv-radar" width="380" height="305"></canvas>
+        <div style="font-size:11px; color:#64748b; margin-top:4px; text-align:center;">註：四軸為依據文獻趨勢 [8],[9],[11],[14],[15] 手動設定之相對權重示意分數，非實測數值。</div>
+
+        <div id="sandbox-verdict" class="alert-box alert-amber" style="margin-top: 8px;"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-num" id="sb-stress" style="color: var(--orange);">+127 MPa</div>
+            <div class="kpi-lbl" id="sb-stress-lbl">線性內插晶界應力增量 [15]</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="sb-tier" style="color: var(--red);">放大局部化</div>
+            <div class="kpi-lbl">三級分析框架歸類</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: EMPIRICAL DATA & ADVISOR ==================== -->
+  <section id="tab-data" class="tab-panel">
+    <div class="grid-2">
+      <!-- Left: Interactive Literature Benchmark Viewer -->
+      <div class="card">
+        <div class="card-title">報告文獻實證數據庫 <span class="tag">點擊項目查原始條件</span></div>
+        <div class="ds-tabs">
+          <button class="ds-btn active" onclick="renderDataset('dwell', this)">保載折減 D (表 6)</button>
+          <button class="ds-btn" onclick="renderDataset('ar', this)">Macrozone 形狀 [15]</button>
+          <button class="ds-btn" onclick="renderDataset('am', this)">SLM vs. HIP 壽命 [14]</button>
+          <button class="ds-btn" onclick="renderDataset('cool', this)">冷卻強度/韌性取捨 [9]</button>
+        </div>
+        <div id="ds-subtitle" style="font-size: 12.5px; color: var(--muted); margin-bottom: 10px;"></div>
+        <div id="ds-bars" class="bar-list"></div>
+        <div class="inspector-box" id="ds-detail" style="margin-top: 14px;">
+          <h4>📊 文獻條件詳解</h4>
+          <p style="color: var(--muted);">點擊上方任一數據條，查看該研究之合金、應力條件與物理限制。</p>
+        </div>
+      </div>
+
+      <!-- Right: 3-Step Engineering Selection Advisor -->
+      <div class="card">
+        <div class="card-title">航太 Ti-6Al-4V 初步選材與製程方向顧問 <span class="tag">報告 4.3(8) 節</span></div>
+
+        <div class="advisor-q">
+          <label>1. 零件服役載荷是否包含室溫～200°C 高應力停留（冷保載）？</label>
+          <div class="seg-group">
+            <button id="q1-yes" class="seg-btn active" onclick="setAdv('dwell', true)">是（含冷保載停留）</button>
+            <button id="q1-no" class="seg-btn" onclick="setAdv('dwell', false)">否（一般循環疲勞）</button>
+          </div>
+        </div>
+
+        <div class="advisor-q">
+          <label>2. 零件主要製造工藝為何？</label>
+          <div class="seg-group">
+            <button id="q2-forge" class="seg-btn active" onclick="setAdv('proc', 'forge')">鍛造件 (Forging)</button>
+            <button id="q2-am" class="seg-btn" onclick="setAdv('proc', 'am')">積層製造件 (SLM/EBM/WAAM)</button>
+          </div>
+        </div>
+
+        <div class="advisor-q">
+          <label>3. 結構壽命設計與檢修策略屬於哪一類？</label>
+          <div class="seg-group">
+            <button id="q3-init" class="seg-btn active" onclick="setAdv('dmg', 'init')">不容許開裂（萌生主導）</button>
+            <button id="q3-prop" class="seg-btn" onclick="setAdv('dmg', 'prop')">可定期檢修（容損／成長主導）</button>
+          </div>
+        </div>
+
+        <div class="rec-panel" id="adv-output"></div>
+        <div style="font-size:11px; color:#64748b; margin-top:8px;">
+          註：本顧問係依文獻物理機制整理之初步設計方向，實務工程規範仍須綜合評估零件幾何、載荷譜、檢修週期與 NDE 檢出極限。
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  國立成功大學機械工程學系｜材料之機械性質 團體研究報告互動視覺化系統・文獻實證數據均標註對應報告參考文獻 [1]–[32]；Tab 1 應力曲線與 Tab 2 雷達圖為依據文獻趨勢建構之現象學／相對權重示意模型。
+</footer>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'sim') updateSim();
+  if (id === 'sandbox') updateSandbox();
+}
+
+function applyPreset(phi, fh, th, sig) {
+  document.getElementById('sl-phi').value = phi;
+  document.getElementById('sl-fh').value = fh;
+  document.getElementById('sl-th').value = th;
+  document.getElementById('sl-sig').value = sig;
+  updateSim();
+}
+
+function updateSim() {
+  const phiDeg = +document.getElementById('sl-phi').value;
+  const fhPct = +document.getElementById('sl-fh').value;
+  const th = +document.getElementById('sl-th').value;
+  const sigAvg = +document.getElementById('sl-sig').value;
+
+  document.getElementById('val-phi').textContent = phiDeg + '°';
+  document.getElementById('val-fh').textContent = fhPct + '%';
+  document.getElementById('val-th').textContent = th + ' s';
+  document.getElementById('val-sig').textContent = sigAvg + ' MPa';
+
+  const phi = phiDeg * Math.PI / 180;
+  const normBasal = Math.pow(Math.cos(phi), 2);
+  const mBasal = 0.5 * Math.sin(2 * phi);
+  const mPrism = 0.5 * Math.pow(Math.sin(phi), 2);
+
+  document.getElementById('num-norm').textContent = normBasal.toFixed(3);
+  document.getElementById('num-basal').textContent = mBasal.toFixed(3);
+  document.getElementById('num-prism').textContent = mPrism.toFixed(3);
+
+  document.getElementById('bar-norm').style.width = (normBasal * 100).toFixed(1) + '%';
+  document.getElementById('bar-basal').style.width = (mBasal / 0.5 * 100).toFixed(1) + '%';
+  document.getElementById('bar-prism').style.width = (mPrism / 0.5 * 100).toFixed(1) + '%';
+
+  const alertEl = document.getElementById('sim-alert');
+  if (phiDeg <= 15) {
+    alertEl.className = 'alert-box alert-red';
+    alertEl.innerHTML = '🚨 <strong>硬晶粒警戒區 (φ ≤ 15°)</strong>：柱面 &lt;a&gt; 滑移幾乎關閉，(0001) 基面承受逾 93% 法向拉應力（目前 ' + (normBasal*100).toFixed(0) + '%）；當 φ → 0° 時所有 &lt;a&gt; 滑移皆關閉，疊加軟區轉移應力易誘發近基面準解理開裂 [3],[7]。';
+  } else if (phiDeg < 30) {
+    alertEl.className = 'alert-box alert-amber';
+    alertEl.innerHTML = '⚠️ <strong>過渡取向區 (15° &lt; φ &lt; 30°)</strong>：基面 &lt;a&gt; 滑移開始啟動，但基面仍承擔高法向拉應力 (' + (normBasal*100).toFixed(0) + '%)。';
+  } else if (phiDeg <= 72) {
+    alertEl.className = 'alert-box alert-blue';
+    alertEl.innerHTML = '🔹 <strong>軟晶粒易滑移區 (30° ≤ φ ≤ 72°)</strong>：基面或柱面 Schmid 因子高，保載期間將發生室溫潛變鬆弛，並把應力轉移給鄰近硬晶粒 [15],[25]。';
+  } else {
+    alertEl.className = 'alert-box alert-green';
+    alertEl.innerHTML = '✅ <strong>柱面 &lt;a&gt; 主導區 (φ &gt; 72°)</strong>：柱面滑移最易啟動 (m<sub>s</sub> → 0.5)，基面法向應力趨近於零，不易發生硬晶粒型準解理。';
+  }
+
+  const fh = fhPct / 100;
+  const fs = 1 - fh;
+  const ampRatio = fs / fh;
+  const stressScale = Math.max(0.35, (sigAvg - 580) / (862 - 580));
+  const softRelax = (t) => -31.0 * stressScale * (1 - Math.exp(-Math.pow(t / 18.0, 0.35)));
+  const dSigS_now = softRelax(th);
+  const dSigH_now = -ampRatio * dSigS_now;
+
+  document.getElementById('kpi-amp').textContent = ampRatio.toFixed(2) + '×';
+  document.getElementById('kpi-dsh').textContent = '+' + dSigH_now.toFixed(1) + ' MPa';
+
+  drawHCP(phiDeg, normBasal, mBasal, mPrism);
+  drawSchmidPlot(phiDeg);
+  drawShedPlot(fh, sigAvg, th, softRelax);
+}
+
+function drawHCP(phiDeg, normBasal, mBasal, mPrism) {
+  const cv = document.getElementById('cv-hcp');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W * 0.5, cy = H * 0.52;
+  const phi = phiDeg * Math.PI / 180;
+
+  drawArrow(ctx, cx, 55, cx, 14, '#dc2626', 3);
+  drawArrow(ctx, cx, H - 55, cx, H - 14, '#dc2626', 3);
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('主拉應力軸 σ', cx + 10, 32);
+
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(cx, 56);
+  ctx.lineTo(cx, H - 56);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(phi);
+
+  const rx = 56, ry = 18, halfH = 66;
+  const topPts = [], botPts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i * 60 + 15) * Math.PI / 180;
+    topPts.push([rx * Math.cos(a), -halfH + ry * Math.sin(a)]);
+    botPts.push([rx * Math.cos(a),  halfH + ry * Math.sin(a)]);
+  }
+
+  const prismAlpha = 0.14 + 0.35 * (mPrism / 0.5);
+  ctx.fillStyle = `rgba(13, 148, 136, ${prismAlpha.toFixed(2)})`;
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    ctx.beginPath();
+    ctx.moveTo(topPts[i][0], topPts[i][1]);
+    ctx.lineTo(topPts[j][0], topPts[j][1]);
+    ctx.lineTo(botPts[j][0], botPts[j][1]);
+    ctx.lineTo(botPts[i][0], botPts[i][1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  const redAlpha = 0.18 + 0.72 * normBasal;
+  ctx.fillStyle = `rgba(220, 38, 38, ${redAlpha.toFixed(2)})`;
+  ctx.strokeStyle = normBasal > 0.75 ? '#991b1b' : '#1e3a5f';
+  ctx.lineWidth = normBasal > 0.75 ? 2.6 : 1.6;
+  ctx.beginPath();
+  topPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = `rgba(37, 99, 235, ${(0.08 + 0.38 * (mBasal/0.5)).toFixed(2)})`;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * 60 + 15) * Math.PI / 180;
+    const x = rx * Math.cos(a), y = ry * Math.sin(a);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  drawArrow(ctx, 0, halfH + 10, 0, -halfH - 26, '#1e3a5f', 2.6);
+  ctx.fillStyle = '#1e3a5f';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('c 軸', 16, -halfH - 18);
+
+  if (mBasal >= 0.18) {
+    drawArrow(ctx, -38, 0, 38, 0, '#1d4ed8', 2.8);
+  }
+  ctx.restore();
+
+  if (phiDeg > 3) {
+    ctx.strokeStyle = '#ea580c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, -Math.PI/2, -Math.PI/2 + phi);
+    ctx.stroke();
+    ctx.fillStyle = '#ea580c';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`φ=${phiDeg}°`, cx + 14, cy - 48);
+  }
+
+  ctx.font = 'bold 11.5px "Microsoft JhengHei", sans-serif';
+  ctx.fillStyle = '#991b1b';
+  ctx.textAlign = 'left';
+  ctx.fillText('■ 頂面紅光：(0001) 基面法向拉應力', 14, H - 30);
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillText('■ 中面藍箭：基面 <a> 滑移活性', 14, H - 12);
+  ctx.fillStyle = '#0f766e';
+  ctx.textAlign = 'right';
+  ctx.fillText('■ 側面青光：柱面 <a> 活性', W - 14, H - 12);
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw) {
+  const head = 9;
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - Math.PI/6), y2 - head * Math.sin(ang - Math.PI/6));
+  ctx.lineTo(x2 - head * Math.cos(ang + Math.PI/6), y2 - head * Math.sin(ang + Math.PI/6));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSchmidPlot(curPhi) {
+  const cv = document.getElementById('cv-schmid');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 48, r: 18, t: 28, b: 34 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const xOf = deg => pad.l + (deg / 90) * pw;
+  const yOf = val => pad.t + (1 - val) * ph;
+
+  ctx.fillStyle = 'rgba(254, 226, 226, 0.75)';
+  ctx.fillRect(xOf(0), pad.t, xOf(15) - xOf(0), ph);
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= 1.01; v += 0.25) {
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(v)); ctx.lineTo(W - pad.r, yOf(v)); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(2), pad.l - 6, yOf(v) + 4);
+  }
+  for (let d = 0; d <= 90; d += 15) {
+    ctx.beginPath(); ctx.moveTo(xOf(d), pad.t); ctx.lineTo(xOf(d), H - pad.b); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(d + '°', xOf(d), H - pad.b + 14);
+  }
+
+  const plotCurve = (fn, color, dash = []) => {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let d = 0; d <= 90; d++) {
+      const x = xOf(d), y = yOf(fn(d * Math.PI / 180));
+      if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+  };
+  plotCurve(p => Math.cos(p)**2, '#dc2626');
+  plotCurve(p => 0.5 * Math.sin(2*p), '#2563eb');
+  plotCurve(p => 0.5 * Math.sin(p)**2, '#0d9488', [6, 4]);
+
+  const cx = xOf(curPhi);
+  ctx.save();
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, H - pad.b); ctx.stroke();
+  ctx.restore();
+
+  const pr = curPhi * Math.PI / 180;
+  [[Math.cos(pr)**2, '#dc2626'], [0.5*Math.sin(2*pr), '#2563eb'], [0.5*Math.sin(pr)**2, '#0d9488']].forEach(([v, c]) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, yOf(v), 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('(a) 單晶幾何包絡線隨 φ 變化（紅：基面法向｜藍：基面｜青虛：柱面）', pad.l, 17);
+  ctx.fillStyle = '#475569'; ctx.font = '11px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('c 軸與拉應力軸夾角 φ (度)', pad.l + pw/2, H - 5);
+}
+
+function drawShedPlot(fh, sigAvg, th, softRelax) {
+  const cv = document.getElementById('cv-shed');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 54, r: 20, t: 30, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const fs = 1 - fh;
+  const amp = fs / fh;
+  const yMin = sigAvg - 55;
+  const yMax = Math.max(sigAvg + 150, sigAvg - amp * softRelax(120) + 25);
+
+  const xOf = t => pad.l + (t / 120) * pw;
+  const yOf = s => pad.t + (1 - (s - yMin) / (yMax - yMin)) * ph;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const val = yMin + (i / 4) * (yMax - yMin);
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(val)); ctx.lineTo(W - pad.r, yOf(val)); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(val), pad.l - 6, yOf(val) + 4);
+  }
+  for (let t = 0; t <= 120; t += 30) {
+    ctx.beginPath(); ctx.moveTo(xOf(t), pad.t); ctx.lineTo(xOf(t), H - pad.b); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(t + 's', xOf(t), H - pad.b + 14);
+  }
+
+  ctx.save();
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(sigAvg)); ctx.lineTo(W - pad.r, yOf(sigAvg)); ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  for (let t = 0; t <= 120; t++) {
+    const sh = sigAvg - amp * softRelax(t);
+    if (t === 0) ctx.moveTo(xOf(t), yOf(sh)); else ctx.lineTo(xOf(t), yOf(sh));
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let t = 0; t <= 120; t++) {
+    const ss = sigAvg + softRelax(t);
+    if (t === 0) ctx.moveTo(xOf(t), yOf(ss)); else ctx.lineTo(xOf(t), yOf(ss));
+  }
+  ctx.stroke();
+
+  const tx = xOf(th);
+  const shNow = sigAvg - amp * softRelax(th);
+  const ssNow = sigAvg + softRelax(th);
+  ctx.save();
+  ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(tx, pad.t); ctx.lineTo(tx, H - pad.b); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tx, yOf(shNow), 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(tx, yOf(ssNow), 5, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#991b1b'; ctx.font = 'bold 11.5px sans-serif';
+  ctx.textAlign = th > 85 ? 'right' : 'left';
+  const offset = th > 85 ? -8 : 8;
+  ctx.fillText(`硬區平均: ${shNow.toFixed(0)} MPa`, tx + offset, yOf(shNow) - 7);
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillText(`軟區平均: ${ssNow.toFixed(0)} MPa`, tx + offset, yOf(ssNow) + 15);
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('(b) 雙區冷保載應力轉移趨勢示意（σ_avg = f_s·σ_s + f_h·σ_h）', pad.l, 18);
+  ctx.fillStyle = '#475569'; ctx.font = '11px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('保載時間 t_h (秒)', pad.l + pw/2, H - 5);
+}
+
+/* =========================================
+   TAB 2: CAUSAL CHAIN & TRADE-OFF SANDBOX
+========================================= */
+let sbProcess = 'forge';
+
+function setProcess(p) {
+  sbProcess = p;
+  document.getElementById('proc-forge').classList.toggle('active', p === 'forge');
+  document.getElementById('proc-am').classList.toggle('active', p === 'am');
+
+  const hipInput = document.getElementById('chk-hip');
+  const hipLabel = document.getElementById('lbl-hip');
+  const hipSub = document.getElementById('sub-hip');
+  const arTitle = document.getElementById('lbl-ar-title');
+
+  if (p === 'am') {
+    hipInput.disabled = false;
+    hipLabel.classList.remove('disabled');
+    hipSub.textContent = '閉合多數孔隙、鬆弛殘留應力（SLM 2.7萬→>200萬次）[14]；勾選後可手動重勾微孔隙以模擬殘留孔隙風險';
+    arTitle.textContent = '柱狀織構／取向集中度 (AR)';
+    document.getElementById('chk-pore').checked = !hipInput.checked;
+    document.getElementById('sl-ar').value = 6;
+  } else {
+    hipInput.checked = false;
+    hipInput.disabled = true;
+    hipLabel.classList.add('disabled');
+    hipSub.textContent = '鍛造件無需以 HIP 打散 macrozone（高溫反易粗化晶粒）；請切換至積層製造啟用';
+    arTitle.textContent = 'Macrozone 長寬比 (AR)';
+    document.getElementById('chk-pore').checked = false;
+    document.getElementById('sl-ar').value = 8;
+  }
+  updateSandbox();
+}
+
+function onHipToggle() {
+  if (document.getElementById('chk-hip').checked) {
+    document.getElementById('chk-pore').checked = false;
+  }
+  updateSandbox();
+}
+
+function updateSandbox() {
+  const ar = +document.getElementById('sl-ar').value;
+  const cool = document.getElementById('chk-cool').checked;
+  const ti3al = document.getElementById('chk-ti3al').checked;
+  const oxy = document.getElementById('chk-oxy').checked;
+  const pore = document.getElementById('chk-pore').checked;
+  const hip = sbProcess === 'am' && document.getElementById('chk-hip').checked;
+
+  document.getElementById('val-ar').textContent = ar;
+
+  document.getElementById('lbl-cool').className = 'toggle-card' + (cool ? ' checked' : '');
+  document.getElementById('lbl-ti3al').className = 'toggle-card' + (ti3al ? ' checked-danger' : '');
+  document.getElementById('lbl-oxy').className = 'toggle-card' + (oxy ? ' checked' : '');
+  document.getElementById('lbl-pore').className = 'toggle-card' + (pore ? ' checked-danger' : '');
+  document.getElementById('lbl-hip').className = 'toggle-card' + (sbProcess === 'forge' ? ' disabled' : (hip ? ' checked-green' : ''));
+
+  const dStress = Math.round(44 + (ar - 1) * (175 - 44) / 11);
+  if (sbProcess === 'forge') {
+    document.getElementById('sb-stress').textContent = '+' + dStress + ' MPa';
+    document.getElementById('sb-stress-lbl').textContent = '線性內插晶界應力增量 [15]';
+  } else {
+    document.getElementById('sb-stress').textContent = '定性評估';
+    document.getElementById('sb-stress-lbl').textContent = 'AM 無對應 [15] 鍛造模擬值';
+  }
+
+  let ys = 65, el = 68, kic = 66, dwell = 62;
+  if (sbProcess === 'am') { ys += 6; el -= 12; kic -= 10; dwell -= 8; }
+  dwell -= Math.round((ar - 1) * 3.1);
+  kic += Math.round((ar - 1) * 0.4);
+  if (cool) { ys += 18; el -= 6; kic -= 24; dwell += 4; }
+  if (ti3al) { ys += 14; el -= 22; kic -= 14; dwell -= 18; }
+  if (oxy) { ys += 16; el -= 26; kic -= 16; dwell -= 6; }
+  if (pore) { el -= 25; kic -= 15; dwell -= 34; }
+  if (hip) { ys -= 5; el += 18; kic += 16; dwell += 26; }
+
+  const clamp = v => Math.max(10, Math.min(98, v));
+  const scores = [clamp(ys), clamp(el), clamp(kic), clamp(dwell)];
+
+  // FIXED: Coupling triggers only when BOTH pore exists AND strong texture/macrozone (AR >= 5)
+  const highTexture = ar >= 5;
+  const coupled = pore && highTexture;
+
+  const ndForge = document.getElementById('nd-forge');
+  document.getElementById('txt-forge').textContent = sbProcess === 'forge' ? '鍛造 Macrozone' : 'AM 柱狀織構';
+  document.getElementById('txt-forge2').textContent = `AR = ${ar} (${ar >= 7 ? '高拘束風險' : ar >= 5 ? '中高風險' : '織構已分散'})`;
+  ndForge.setAttribute('fill', ar >= 7 ? '#fee2e2' : ar >= 5 ? '#ffedd5' : '#ecfdf5');
+  ndForge.setAttribute('stroke', ar >= 7 ? '#dc2626' : ar >= 5 ? '#ea580c' : '#059669');
+
+  const ndMacro = document.getElementById('nd-macro');
+  document.getElementById('txt-macro').textContent = sbProcess === 'forge' ? `晶界保載應力增量：+${dStress} MPa（內插 [15]）` : `AM 柱狀織構集中度：AR = ${ar}（定性風險指標）`;
+  ndMacro.setAttribute('fill', ar >= 7 ? '#fee2e2' : ar >= 5 ? '#ffedd5' : '#ecfdf5');
+  ndMacro.setAttribute('stroke', ar >= 7 ? '#dc2626' : ar >= 5 ? '#ea580c' : '#059669');
+
+  const ndPlanar = document.getElementById('nd-planar');
+  document.getElementById('txt-planar').textContent = (ti3al || oxy) ? 'Ti₃Al/高氧加劇平面滑移' : '基準 SRO 程度 [12]';
+  ndPlanar.setAttribute('fill', (ti3al || oxy) ? '#fee2e2' : '#fef3c7');
+  ndPlanar.setAttribute('stroke', (ti3al || oxy) ? '#dc2626' : '#d97706');
+
+  let strDesc = [];
+  if (cool) strDesc.push('快冷細化');
+  if (ti3al) strDesc.push('Ti₃Al析出');
+  if (oxy) strDesc.push('高氧固溶');
+  if (hip) strDesc.push('HIP後處理');
+  document.getElementById('txt-strength').textContent = strDesc.length ? strDesc.join('+') : '基準雙峰組織';
+
+  const ndPore = document.getElementById('nd-pore');
+  const linkPore = document.getElementById('link-pore');
+  if (pore) {
+    ndPore.setAttribute('fill', '#fee2e2'); ndPore.setAttribute('stroke', '#dc2626');
+    document.getElementById('txt-pore').textContent = '⚠ 存在未消除孔隙';
+    linkPore.setAttribute('stroke', '#dc2626'); linkPore.setAttribute('marker-end', 'url(#arr-red)');
+  } else if (hip) {
+    ndPore.setAttribute('fill', '#ecfdf5'); ndPore.setAttribute('stroke', '#059669');
+    document.getElementById('txt-pore').textContent = '✓ HIP 已閉合多數孔隙';
+    linkPore.setAttribute('stroke', '#059669'); linkPore.setAttribute('marker-end', 'url(#arr-gray)');
+  } else {
+    ndPore.setAttribute('fill', '#f1f5f9'); ndPore.setAttribute('stroke', '#94a3b8');
+    document.getElementById('txt-pore').textContent = '無顯著孔隙';
+    linkPore.setAttribute('stroke', '#94a3b8'); linkPore.setAttribute('marker-end', 'url(#arr-gray)');
+  }
+
+  const linkC = document.getElementById('link-coupling');
+  const badgeC = document.getElementById('badge-coupling');
+  if (coupled) {
+    linkC.setAttribute('stroke', '#dc2626');
+    linkC.setAttribute('stroke-dasharray', 'none');
+    linkC.setAttribute('marker-end', 'url(#arr-red)');
+    linkC.classList.add('pulse-coupling');
+    badgeC.setAttribute('opacity', '1');
+  } else {
+    linkC.setAttribute('stroke', '#cbd5e1');
+    linkC.setAttribute('stroke-dasharray', '5,4');
+    linkC.setAttribute('marker-end', 'url(#arr-gray)');
+    linkC.classList.remove('pulse-coupling');
+    badgeC.setAttribute('opacity', '0.28');
+  }
+
+  document.getElementById('txt-init').textContent = pore
+    ? '主起裂點：微孔隙（EBM 13 支有 11 支 [26]）'
+    : '主起點：(0001) 扭轉晶界 / 硬區界面 [10]';
+
+  const vBox = document.getElementById('sandbox-verdict');
+  const tierEl = document.getElementById('sb-tier');
+  if (coupled) {
+    vBox.className = 'alert-box alert-red';
+    vBox.innerHTML = '🚨 <strong>高危耦合假設情境：孔隙 × 不利取向並存</strong><br>特定 WAAM 試片在相近孔徑下觀察到最高約 18 倍壽命差（另兩對為 1.7 與 3.1 倍），作者推測與孔隙周邊取向有關 [11]；建議優先導入 HIP 並同步評估織構。';
+    tierEl.textContent = '耦合風險 (高)'; tierEl.style.color = 'var(--red)';
+  } else if (ar >= 7 || ti3al || pore) {
+    vBox.className = 'alert-box alert-red';
+    vBox.innerHTML = '⚠️ <strong>滑移局部化被明顯放大</strong>：高長寬比 macrozone、Ti₃Al 析出或孔隙均會拉高局部應力或直接提供起裂點，疲勞與保載壽命面臨顯著風險。';
+    tierEl.textContent = '放大局部化'; tierEl.style.color = 'var(--red)';
+  } else if (cool && ar <= 4 && !pore) {
+    vBox.className = 'alert-box alert-amber';
+    vBox.innerHTML = '⚖️ <strong>典型強度／韌性取捨 (Trade-off)</strong>：滑移距離縮短且有利抗萌生，但快冷細層片會使層狀 Ti-6Al-4V 的 K<sub>IC</sub> 由 75 降至 50 MPa√m [9]。';
+    tierEl.textContent = '視尺度／取捨型'; tierEl.style.color = 'var(--amber)';
+  } else if (ar <= 4 && !pore && !ti3al) {
+    vBox.className = 'alert-box alert-green';
+    vBox.innerHTML = '✅ <strong>主要放大條件受控</strong>：已降低織構連通與孔隙起裂兩大風險，整體抗疲勞與抗冷保載裕度顯著改善。';
+    tierEl.textContent = '放大鏈受控'; tierEl.style.color = 'var(--green)';
+  } else {
+    vBox.className = 'alert-box alert-blue';
+    vBox.innerHTML = '🔹 <strong>中等局部化狀態</strong>：未觸發孔隙×強織構耦合，但仍建議依服役載荷（萌生或成長主導）進一步優化組織。';
+    tierEl.textContent = '部分擋下/雙面'; tierEl.style.color = 'var(--blue)';
+  }
+
+  drawRadar(scores, [65, 68, 66, 62]);
+}
+
+function drawRadar(cur, base) {
+  const cv = document.getElementById('cv-radar');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2 + 6, R = 104;
+  const labels = ['降伏強度 (YS)', '延展性 (EL)', '斷裂韌性 (K_IC)', '抗保載/疲勞壽命'];
+  const angles = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+
+  for (let lv = 1; lv <= 4; lv++) {
+    const r = (lv / 4) * R;
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    angles.forEach((a, i) => {
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath(); ctx.stroke();
+  }
+  angles.forEach(a => {
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R*Math.cos(a), cy + R*Math.sin(a)); ctx.stroke();
+  });
+
+  ctx.save();
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+  ctx.fillStyle = 'rgba(100, 116, 139, 0.10)';
+  ctx.beginPath();
+  base.forEach((v, i) => {
+    const r = (v / 100) * R;
+    const x = cx + r * Math.cos(angles[i]), y = cy + r * Math.sin(angles[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  const riskColor = cur[3] < 40 ? '#dc2626' : (cur[3] >= 72 ? '#059669' : '#2563eb');
+  const riskFill  = cur[3] < 40 ? 'rgba(220, 38, 38, 0.22)' : (cur[3] >= 72 ? 'rgba(5, 150, 105, 0.22)' : 'rgba(37, 99, 235, 0.22)');
+  ctx.strokeStyle = riskColor; ctx.lineWidth = 2.6; ctx.fillStyle = riskFill;
+  ctx.beginPath();
+  cur.forEach((v, i) => {
+    const r = (v / 100) * R;
+    const x = cx + r * Math.cos(angles[i]), y = cy + r * Math.sin(angles[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  cur.forEach((v, i) => {
+    const r = (v / 100) * R;
+    const x = cx + r * Math.cos(angles[i]), y = cy + r * Math.sin(angles[i]);
+    ctx.fillStyle = riskColor; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI*2); ctx.fill();
+  });
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(labels[0] + ` (${cur[0]})`, cx, cy - R - 14);
+  ctx.fillText(labels[2] + ` (${cur[2]})`, cx, cy + R + 22);
+  ctx.textAlign = 'left';
+  ctx.fillText(labels[1], cx + R + 8, cy - 2);
+  ctx.fillStyle = riskColor;
+  ctx.fillText(`(${cur[1]})`, cx + R + 8, cy + 14);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('抗保載/疲勞', cx - R - 8, cy - 2);
+  ctx.fillStyle = riskColor;
+  ctx.fillText(`(${cur[3]})`, cx - R - 8, cy + 14);
+
+  ctx.font = '11px "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'left'; ctx.fillStyle = '#64748b';
+  ctx.fillText('--- 虛線：基準雙峰 Ti-6Al-4V', 12, 16);
+  ctx.textAlign = 'right'; ctx.fillStyle = riskColor;
+  ctx.fillText('■ 實線：目前調控狀態', W - 12, 16);
+}
+
+const nodeDetails = {
+  hcp: ['(1) HCP 晶格軟硬取向差異 [5],[6]', 'α 相軸比 c/a = 1.588，沿 c 軸變形須啟動 <c+a> 滑移（臨界分切應力為柱面 <a> 滑移的 1.6–3.9 倍）。此為晶體天生限制，無法單靠製程消除。'],
+  planar: ['(1)-(2) 溶質與短程有序誘發平面滑移 [8],[12],[13]', '時效 Ti-6Al 具約 0.91 nm 短程有序區，前方差排切壞後使滑移面局部軟化，加上低加工硬化指數 (n≈0.04)，後續差排集中於同一窄滑移帶（機制佐證來自 Ti-6Al 與純鈦）。'],
+  preyield: ['(2) 降伏前即啟動滑移局部化 [19]', 'Bridier 等人原位拉伸觀測顯示，Ti-6Al-4V 在 775–800 MPa（遠低於 960 MPa 降伏強度）即已出現明顯滑移跡線。'],
+  macrozone: ['(3) Macrozone 放大效應 [6],[15]', 'Echlin 等人 [6] 實測應變 0.86% 時滑移帶跨越 21 顆晶粒（258 μm）；Liu & Dunne [15] 模擬長寬比 1→12 使晶界應力增幅由 44 飆至 175 MPa。'],
+  shedding: ['(3)-(7) 保載期間應力轉移 (Load Shedding) [7],[15]', '120s 定載停留時軟晶粒潛變鬆弛，依 Δσ_h = -(f_s/f_h)Δσ_s 將應力轉移至硬晶粒；惟由應力轉移直接通往裂縫萌生尚缺同試片同步觀測（故以虛線標示）。'],
+  init: ['(6) 裂縫萌生位置轉移 [10],[26]', '無孔雙峰 Ti-6Al-4V 多起於 (0001) 扭轉晶界（Lavogiez 119 條裂縫統計 [10]）；含孔積層製造件則 13 支有 11 支直接由孔隙起裂 [26]。'],
+  fail: ['(7)-(8) 短裂縫效應與提早失效 [4],[7]', '特定 Ti-6Al-4V 試驗顯示保載 120s 時小裂縫在硬取向 macrozone 內成長速率可達一般小裂縫的 10 倍；AF066 風扇轂僅達 3,534 次循環即失效。'],
+  strength: ['(4) 強化機制與零和取捨 [8],[9]', 'Ti₃Al 析出提升強度但放大滑移（Ti-7Al 佐證）；加快冷卻細化層片可抗萌生，卻使層狀 Ti-6Al-4V 斷裂韌性 K_IC 由 75 降至 50 MPa√m。強化改不了晶體軟硬本質。'],
+  forge: ['(5) 鍛造製程與 Macrozone 形成 [4],[28]', '同一 colony 層片經 α+β 區變形量不足時，球化後仍保留相近取向。AF066 起裂處微織構區寬 1.75 mm × 深 1.63 mm（比平均大約一個數量級，並大於統計基準最大值 1.1×10⁶ µm²）[4]。'],
+  pore: ['(5) 積層製造孔隙與耦合假設 [2],[11],[14]', '未處理 SLM 壽命僅 2.7 萬次，經 HIP 可達 >200 萬次 [14]。WAAM 三對相近孔徑試片中有一對壽命差約 18 倍（另兩對為 1.7 與 3.1 倍），作者推測與孔隙周邊 α 層片取向有關 [11]。']
+};
+
+function inspectNode(key) {
+  const [title, body] = nodeDetails[key];
+  document.getElementById('node-inspector').innerHTML = `<h4>🔎 ${title}</h4><p style="color:#334155;">${body}</p>`;
+}
+
+/* =========================================
+   TAB 3: EMPIRICAL DATABASE & ADVISOR
+========================================= */
+const datasets = {
+  dwell: {
+    sub: 'Ti-6Al-4V 保載 120s 折減係數 D = N_cyc / N_dwell（各研究應力、R 值與組織條件不同，僅供檢視範圍，不宜直接跨列比大小）',
+    max: 6.5,
+    items: [
+      { label: 'Neal, 引自 FAA [7]', val: 1.2, text: 'D ≈ 1.2 (壽命僅減 16%)', color: '#64748b',
+        detail: '峰值應力 942 MPa（原報告未載微組織與 R 值），顯示並非所有 Ti-6Al-4V 均呈現極端保載折減，取決於內部織構與應力狀態。' },
+      { label: 'Li 等人 [29] (800 MPa)', val: 2.0, text: 'D ≈ 2.0', color: '#2563eb',
+        detail: '取自同一顆鍛造風扇盤，R = 0.05，峰值應力 800 MPa 下呈溫和折減（屬 FAA 定義一般 2–3 倍背景範圍）。' },
+      { label: 'Lavogiez 等人 [10] (雙峰無帶狀)', val: 2.9, text: 'D ≈ 2.9 (10,800 → 3,700 次)', color: '#d97706',
+        detail: '峰值應力 90% YS、R = 0.1；同團隊取向圖 [31] 未見明顯帶狀 macrozone，保載仍由內部 (0001) 扭轉晶界起裂，證明無大型 macrozone 仍存在保載折減。' },
+      { label: 'Li 等人 [29] (870 MPa)', val: 5.0, text: 'D ≈ 5.0 (高應力鍛盤試片)', color: '#ea580c',
+        detail: '同一風扇盤鍛件將峰值應力由 800 升至 870 MPa，D 值由 ~2 躍升至 ~5。該研究亦比較載荷型態：保載試片 8 支有 6 支由內部起裂，一般疲勞則 8 支有 7 支由表面起裂（FAA 指出 D>3 且內部起裂時須深入追查）。' },
+      { label: 'BEA 調查報告 [4] (AF066 同型風扇轂)', val: 6.1, text: 'D ≈ 6.1（試片實測）', color: '#dc2626',
+        detail: '製造商取自同型號 GP7270 風扇轂鍛件之保載試驗測得 D ≈ 6.1；但起裂處存在寬 1.75 mm × 深 1.63 mm 之極端微織構區，製造商推估需約 20 倍折減始能解釋 1,880 次即萌生裂縫，凸顯小試片尺度外推失真。' }
+    ]
+  },
+  ar: {
+    sub: 'Liu & Dunne [15] 晶體塑性模擬：Ti-6Al-4V 於 862 MPa 保載 120s，Macrozone 長寬比對硬晶粒晶界局部應力增量之影響',
+    max: 190,
+    items: [
+      { label: '長寬比 AR = 1 (近似等軸分散)', val: 44, text: '+44 MPa', color: '#2563eb',
+        detail: '當軟硬晶粒近似等軸交錯排列時，周圍拘束較低，保載 120s 期間硬晶粒晶界處最大應力增量僅約 44 MPa。' },
+      { label: '長寬比 AR = 6 (中等帶狀，線性內插示意)', val: 104, text: '~+104 MPa', color: '#ea580c',
+        detail: '介於 AR=1 與 AR=12 之間的線性內插示意值，反映 α+β 鍛造變形不均殘留拉長帶狀區時，局部拘束快速攀升。' },
+      { label: '長寬比 AR = 12 (細長帶狀 Macrozone)', val: 175, text: '+175 MPa (增幅達 4.0 倍)', color: '#dc2626',
+        detail: '長寬比增至 12 時拘束趨近平面應變，硬晶粒晶界局部應力增量暴衝至 175 MPa，大幅提高準解理開裂風險。' }
+    ]
+  },
+  am: {
+    sub: '積層製造 Ti-6Al-4V 孔隙與後處理對疲勞壽命之劇烈影響（Leuders [14]、Shamir [11]；橫條僅示意量級差異）',
+    max: 100,
+    items: [
+      { label: 'SLM 未經後處理 [14]', val: 18, text: '2.7 萬次即斷裂 (ΔK_th = 1.4 MPa√m)', color: '#dc2626',
+        detail: '應力振幅 600 MPa、R = -1；快冷留下針狀 α\' 麻田散體、孔隙與高拉伸殘留應力，延伸率僅 1.6%。' },
+      { label: 'SLM + 熱均壓 HIP [14]', val: 100, text: '>200 萬次未斷 Run-out (ΔK_th ≈ 3.9)', color: '#059669',
+        detail: 'HIP 高溫高壓閉合多數內部孔隙並粗化組織、鬆弛殘留應力，延伸率回升至 8.3%，疲勞壽命提升近兩個數量級。' },
+      { label: 'WAAM 相近孔徑試片對比 [11]', val: 75, text: '特定一對試片壽命差約 18 倍（推測）', color: '#ea580c',
+        detail: 'Shamir 等人於 600 MPa (R=0.1) 發現三對相近孔徑試片中，有一對壽命差約 18 倍（另兩對為 1.7 與 3.1 倍），作者推測與孔隙周邊 α 層片晶粒取向有關，屬待系統驗證之耦合假設。' }
+    ]
+  },
+  cool: {
+    sub: 'Lütjering [9] 層狀 Ti-6Al-4V 冷卻速率由 1°C/min 提高至 8,000°C/min：典型強度與韌性之零和取捨（橫條為示意比例）',
+    max: 100,
+    items: [
+      { label: '慢冷粗層狀 (1°C/min) — 斷裂韌性 K_IC', val: 100, text: 'K_IC = 75 MPa√m (高韌性)', color: '#059669',
+        detail: '較大的 α colony 使長裂縫擴展路徑高度曲折並增強粗糙度誘發閉合，斷裂韌性高但降伏強度較低 (~900 MPa)。' },
+      { label: '快冷水淬細層狀 (8,000°C/min) — 降伏強度', val: 92, text: 'YS ≈ 1,100 MPa (高強度、抗萌生)', color: '#2563eb',
+        detail: '快冷大幅縮小 colony 與層片厚度，依 Hall-Petch 關係提高降伏強度並縮短滑移距離，延緩裂縫萌生。' },
+      { label: '快冷水淬細層狀 (8,000°C/min) — 斷裂韌性 K_IC', val: 67, text: 'K_IC 驟降至 50 MPa√m (-33%)', color: '#dc2626',
+        detail: '細小層片使宏觀大裂縫前緣變平直，喪失路徑偏折抗力，證明同一組織調整對萌生與成長效果相反。' }
+    ]
+  }
+};
+
+function renderDataset(key, btn) {
+  if (btn) {
+    document.querySelectorAll('.ds-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const ds = datasets[key];
+  document.getElementById('ds-subtitle').textContent = ds.sub;
+  const container = document.getElementById('ds-bars');
+  container.innerHTML = '';
+
+  ds.items.forEach((it, idx) => {
+    const pct = Math.max(8, (it.val / ds.max) * 100);
+    const row = document.createElement('div');
+    row.className = 'data-row' + (idx === 0 ? ' selected' : '');
+    row.innerHTML = `
+      <div class="data-row-top">
+        <span>${it.label}</span>
+        <span style="color:${it.color};">${it.text}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${it.color};"></div></div>
+    `;
+    row.onclick = () => {
+      document.querySelectorAll('.data-row').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+      document.getElementById('ds-detail').innerHTML = `<h4>📊 ${it.label}</h4><p style="color:#334155;">${it.detail}</p>`;
+    };
+    container.appendChild(row);
+  });
+
+  const first = ds.items[0];
+  document.getElementById('ds-detail').innerHTML = `<h4>📊 ${first.label}</h4><p style="color:#334155;">${first.detail}</p>`;
+}
+
+const advState = { dwell: true, proc: 'forge', dmg: 'init' };
+function setAdv(k, v) {
+  advState[k] = v;
+  document.getElementById('q1-yes').classList.toggle('active', advState.dwell === true);
+  document.getElementById('q1-no').classList.toggle('active', advState.dwell === false);
+  document.getElementById('q2-forge').classList.toggle('active', advState.proc === 'forge');
+  document.getElementById('q2-am').classList.toggle('active', advState.proc === 'am');
+  document.getElementById('q3-init').classList.toggle('active', advState.dmg === 'init');
+  document.getElementById('q3-prop').classList.toggle('active', advState.dmg === 'prop');
+  renderAdvisor();
+}
+
+function renderAdvisor() {
+  const { dwell, proc, dmg } = advState;
+  const micro = dmg === 'init'
+    ? '優先考量細等軸／雙峰組織（縮短滑移距離，延緩微裂縫萌生）[9],[27]'
+    : '優先考量粗層狀組織（K_IC 可達雙峰約 1.56×、臨界裂縫長度約 2.4×，惟須接受延展性降低）[27]';
+
+  const priority = proc === 'forge'
+    ? (dwell ? '🚨 優先控制並打散 Macrozone（即使峰值應力 < 80% YS 仍具風險；惟打散後仍可能存有 2–3× 背景保載折減）[4],[7],[10]' : '控制有效滑移距離與初生 α 連通比例，避免 Ti₃Al 過時效析出 [8],[27]')
+    : (dwell ? '🚨 優先消除孔隙並同步評估柱狀織構（降低「孔隙 × 不利取向」潛在耦合離散風險）[11],[14]' : '首要消除近表面與內部孔隙並鬆弛拉伸殘留應力 [2],[14]');
+
+  const processRec = proc === 'forge'
+    ? '參考小胚料與加大 α+β 兩相區變形量之製程方向以降低共同取向區尺寸，並避免長時中溫時效誘發 Ti₃Al [7],[8]。'
+    : '導入熱均壓 (HIP) 閉合多數孔隙 + 應力消除熱處理 + 表面精密加工去除粗糙起裂源 [2],[14]。';
+
+  const ndeRec = proc === 'forge'
+    ? '追蹤發展中之表面波／背散射超音波進行 macrozone 篩檢，且不可單憑小試片疲勞數據直接外推大型鍛件壽命 [4],[7]。'
+    : '以高解析電腦斷層 (CT) 篩檢前 5% 高危孔隙，並建議搭配 EBSD／織構資訊評估孔隙周邊晶粒取向 [11],[26]。';
+
+  document.getElementById('adv-output').innerHTML = `
+    <div style="font-size:14.5px; font-weight:800; color:var(--navy); margin-bottom:10px; border-bottom:1px solid #bfdbfe; padding-bottom:6px;">
+      🛠️ 初步工程設計與檢測方向建議
+    </div>
+    <div class="rec-item"><strong>優先阻斷環節：</strong>${priority}</div>
+    <div class="rec-item"><strong>建議組織方向：</strong>${micro}</div>
+    <div class="rec-item"><strong>製程／後處理：</strong>${processRec}</div>
+    <div class="rec-item"><strong>非破壞檢測 (NDE)：</strong>${ndeRec}</div>
+  `;
+}
+
+updateSim();
+updateSandbox();
+renderDataset('dwell', null);
+renderAdvisor();
+</script>
+</body>
+</html>
