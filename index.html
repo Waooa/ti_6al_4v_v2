@@ -476,7 +476,7 @@
           <input type="checkbox" id="chk-oxy" onchange="updateSandbox()" />
           <div>
             <div class="toggle-title">提高氧固溶含量</div>
-            <div class="toggle-sub">具雙面性：Ti-7Al 降單次滑移量，高氧純鈦促平面滑移與脆化 [8],[13]</div>
+            <div class="toggle-sub">水淬 Ti-7Al 單次滑移量變小（判定未定）；高氧純鈦促平面滑移與脆化（放大）[8],[13]</div>
           </div>
         </label>
 
@@ -539,9 +539,9 @@
           <!-- COUPLING HYPOTHESIS PATHWAY (FIXED: Pore + unfavorable orientation -> Crack initiation) -->
           <path id="link-coupling" d="M 185 322 C 225 290, 235 290, 265 326" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-gray)"/>
           <g id="badge-coupling" opacity="0.35">
-            <rect x="166" y="254" width="114" height="36" rx="7" fill="#dc2626"/>
-            <text x="223" y="269" font-size="10" fill="#fff" text-anchor="middle" font-weight="800">★ 孔隙×周邊取向</text>
-            <text x="223" y="283" font-size="9" fill="#fee2e2" text-anchor="middle" font-weight="700">案例落差達18×(推測)</text>
+            <rect x="146" y="254" width="114" height="36" rx="7" fill="#dc2626"/>
+            <text x="203" y="269" font-size="10" fill="#fff" text-anchor="middle" font-weight="800">★ 孔隙×周邊取向</text>
+            <text x="203" y="283" font-size="9" fill="#fee2e2" text-anchor="middle" font-weight="700">案例落差達18×(推測)</text>
           </g>
 
           <!-- NODES -->
@@ -1111,7 +1111,7 @@ function updateSandbox() {
   if (sbProcess === 'am') { ys += 6; el -= 12; kic -= 10; dwell -= 8; }
   dwell -= Math.round((ar - 1) * 3.1);
   kic += Math.round((ar - 1) * 0.4);
-  if (cool) { ys += 18; el -= 6; kic -= 24; dwell += 4; }
+  if (cool) { ys += 18; el -= 6; kic -= 24; }
   if (ti3al) { ys += 14; el -= 22; kic -= 14; dwell -= 18; }
   if (oxy) { ys += 16; el -= 26; kic -= 16; dwell -= 6; }
   if (pore) { el -= 25; kic -= 15; dwell -= 34; }
